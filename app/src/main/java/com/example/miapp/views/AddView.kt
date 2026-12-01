@@ -3,6 +3,7 @@ package com.example.miapp.views
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +32,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.miapp.R
 import com.example.miapp.components.CircleButton
 import com.example.miapp.components.MainIconButton
@@ -41,33 +44,36 @@ import com.example.miapp.model.Cronos
 import com.example.miapp.viewModel.CronosViewModel
 
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddView(cronometroVM: CronometroViewModel, cronosVM: CronosViewModel){
+fun AddView(navController: NavController, cronometroVM: CronometroViewModel, cronosVM: CronosViewModel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title={ MainTitle("Add Crono") },
-                colors= TopAppBarDefaults.
-                centerAlignedTopAppBarColors(
-                    containerColor =
-                        MaterialTheme.colorScheme.primary
+                title = { MainTitle(title = "ADD CRONO") },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
                 ),
                 navigationIcon = {
-                    MainIconButton(icon=Icons.Default.ArrowBack) {
-                        //Aqui va el codigo de atras de navigation
+                    MainIconButton(icon = Icons.Default.ArrowBack) {
+                        navController.popBackStack()
                     }
                 }
             )
         }
-    ){
-        ContentAddView(cronometroVM, cronosVM)
+    ) { it ->
+        ContentAddView(it, navController, cronometroVM, cronosVM)
     }
 }
 
 @Composable
-fun ContentAddView(cronometroVM: CronometroViewModel, cronosVM: CronosViewModel){
+fun ContentAddView(
+    it: PaddingValues,
+    navController: NavController,
+    cronometroVM: CronometroViewModel,
+    cronosVM: CronosViewModel
+) {
+
     val state = cronometroVM.state
 
     LaunchedEffect(state.cronometroActivo) {
@@ -76,11 +82,12 @@ fun ContentAddView(cronometroVM: CronometroViewModel, cronosVM: CronosViewModel)
 
     Column(
         modifier = Modifier
-            .padding()
+            .padding(it)
             .padding(top = 30.dp)
             .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
         Text(
             text = formatTiempo(cronometroVM.tiempo),
             fontSize = 50.sp,
@@ -91,27 +98,50 @@ fun ContentAddView(cronometroVM: CronometroViewModel, cronosVM: CronosViewModel)
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.padding(vertical = 16.dp)
         ) {
+            // iniciar
             CircleButton(
-                icon = rememberVectorPainter(Icons.Default.PlayArrow),
+                icon=rememberVectorPainter(
+                    Icons.Default.PlayArrow),
                 enabled = !state.cronometroActivo
-            ) { cronometroVM.inicia() }
-
+            ) {
+                cronometroVM.inicia()
+            }
+            // pausar
             CircleButton(
-                icon = rememberVectorPainter(Icons.Default.Pause),
+                icon=rememberVectorPainter(
+                    Icons.Default.Pause),
                 enabled = state.cronometroActivo
-            ) { cronometroVM.pausar() }
+            ) {
+                cronometroVM.pausar()
+            }
 
+            // detener
             CircleButton(
-                icon = rememberVectorPainter(Icons.Default.Save),
+                icon=rememberVectorPainter(
+                    Icons.Default.Stop),
+                enabled = !state.cronometroActivo
+            ) {
+                cronometroVM.detener()
+            }
+
+            // mostrar guardar
+            CircleButton(
+                icon=rememberVectorPainter(
+                    Icons.Default.Save),
                 enabled = state.showSaveButton
-            ) { cronometroVM.showTextField() }
+            ) {
+                cronometroVM.showTextField()
+            }
+
         }
-        if(state.showTextField){
+
+        if (state.showTextField) {
             MainTextField(
                 value = state.title,
-                onValueChange = {cronometroVM.onValue(it)},
+                onValueChange = { cronometroVM.onValue(it) },
                 label = "Title"
             )
+
             Button(onClick = {
                 cronosVM.addCrono(
                     Cronos(
@@ -119,18 +149,18 @@ fun ContentAddView(cronometroVM: CronometroViewModel, cronosVM: CronosViewModel)
                         crono = cronometroVM.tiempo
                     )
                 )
+
+                navController.popBackStack()
+
             }) {
-                Text("Guardar")
+                Text(text = "Guardar")
             }
-            DisposableEffect(Unit) {
+            DisposableEffect(Unit){
                 onDispose {
                     cronometroVM.pausar()
                 }
             }
+
         }
     }
-}
-
-fun formatTiempo(cronometroVM: CronometroViewModel){
-
 }

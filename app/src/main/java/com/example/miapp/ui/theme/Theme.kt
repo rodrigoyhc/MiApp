@@ -34,7 +34,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun MiAppTheme(
+fun RoomTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
@@ -46,8 +46,8 @@ fun MiAppTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        darkTheme -> com.example.miapp.ui.theme.DarkColorScheme
+        else -> com.example.miapp.ui.theme.LightColorScheme
     }
 
     MaterialTheme(
